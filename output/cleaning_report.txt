@@ -1,0 +1,134 @@
+==============================================================================
+CODSOFT DATA ANALYTICS INTERNSHIP - TASK 1: DATA CLEANING & PREPROCESSING
+AUTOMATED DATA CLEANING REPORT
+==============================================================================
+Generated At       : 2026-11-26 20:58:38
+Source Dataset     : dataset\raw_dataset.csv
+Cleaned Dataset    : output\cleaned_dataset.csv
+
+1. RAW DATASET SUMMARY
+------------------------------------------------------------------------------
+Raw Shape          : 10,800 rows x 21 columns
+Memory Usage (Raw) : 10.1 MB
+Missing Cells      : 15,325
+Exact Duplicates   : 504
+Non-Numeric Row IDs: 806 (embedded People/Returns tables)
+
+Missing Values by Column (Raw):
+  - Order Date      :   806 (7.46%)
+  - Ship Date       :   806 (7.46%)
+  - Ship Mode       :   806 (7.46%)
+  - Customer ID     :   806 (7.46%)
+  - Customer Name   :   806 (7.46%)
+  - Segment         :   806 (7.46%)
+  - Country         :   806 (7.46%)
+  - City            :   806 (7.46%)
+  - State           :   806 (7.46%)
+  - Postal Code     :   817 (7.56%)
+  - Region          :   806 (7.46%)
+  - Product ID      :   806 (7.46%)
+  - Category        :   806 (7.46%)
+  - Sub-Category    :   806 (7.46%)
+  - Product Name    :   806 (7.46%)
+  - Sales           :   806 (7.46%)
+  - Quantity        :   806 (7.46%)
+  - Discount        :   806 (7.46%)
+  - Profit          :   806 (7.46%)
+
+2. DATA CLEANING ACTIONS PERFORMED
+------------------------------------------------------------------------------
+Non-Order Rows Removed     : 806 (embedded People & Returns blocks)
+Returned Orders Extracted  : 296 unique Order IDs (800 order line items flagged)
+Duplicate Orders Removed   : 1 (matched across all business attributes excluding Row ID)
+Text Cells Normalized      : 257
+Postal Codes Zero-Padded   : 438 (restored leading zeros)
+Postal Code Imputation     :
+  - Initial missing        : 11
+  - Imputed via City/State : 0
+  - Imputed via State      : 0
+  - Fallback ('Unknown')   : 11
+Catalog Audit (Read-Only)  :
+  - Product IDs w/ >1 Name : 32
+  - Product Names w/ >1 ID : 16
+
+Data Type Corrections:
+  - Order Date / Ship Date : str -> datetime64
+  - Quantity               : float64 -> int64
+  - Postal Code            : float64 -> str (5-digit zero-padded ZIP / 'Unknown')
+  - Sales/Discount/Profit  : float64 verified
+
+Outlier Detection & Handling (IQR 1.5x Method):
+  - Sales  : 1,167 outliers (11.68%) | IQR bounds [-271.71, 498.93] | Raw max: 22638.48 -> Capped max: 498.93
+  - Profit : 1,881 outliers (18.82%) | IQR bounds [-39.72, 70.81] | Raw range: [-6599.98, 8399.98] -> Capped range: [-39.72, 70.81]
+
+3. DATA PREPROCESSING & FEATURE ENGINEERING
+------------------------------------------------------------------------------
+Column Names Standardized  : Converted all headers to lowercase snake_case
+Unnecessary Cols Dropped   : row_id, country
+Engineered Columns Added   : is_returned, shipping_days, order_year, order_month, profit_margin, is_sales_outlier, sales_capped, is_profit_outlier, profit_capped
+
+4. CLEANED DATASET SUMMARY & VALIDATION
+------------------------------------------------------------------------------
+Cleaned Shape      : 9,993 rows x 28 columns
+Memory Usage       : 8.512 MB
+Missing Cells      : 0
+Duplicate Rows     : 0
+Validation Checks  : 10/10 PASSED
+
+Final Column Schema:
+  - order_id            : str
+  - order_date          : datetime64[us]
+  - ship_date           : datetime64[us]
+  - ship_mode           : str
+  - customer_id         : str
+  - customer_name       : str
+  - segment             : str
+  - city                : str
+  - state               : str
+  - postal_code         : str
+  - region              : str
+  - product_id          : str
+  - category            : str
+  - sub_category        : str
+  - product_name        : str
+  - sales               : float64
+  - quantity            : int64
+  - discount            : float64
+  - profit              : float64
+  - is_sales_outlier    : bool
+  - sales_capped        : float64
+  - is_profit_outlier   : bool
+  - profit_capped       : float64
+  - is_returned         : bool
+  - shipping_days       : int64
+  - order_year          : int64
+  - order_month         : int64
+  - profit_margin       : float64
+
+Validation Assertions:
+  - [PASS] zero_missing_values
+  - [PASS] zero_exact_duplicates
+  - [PASS] order_date_is_datetime
+  - [PASS] ship_date_is_datetime
+  - [PASS] quantity_is_integer
+  - [PASS] sales_positive
+  - [PASS] quantity_positive
+  - [PASS] discount_in_range
+  - [PASS] shipping_days_non_negative
+  - [PASS] postal_code_valid_format
+
+5. KEY BUSINESS & ANALYTICAL SUMMARY (CLEANED DATA)
+------------------------------------------------------------------------------
+Date Range         : 2015-01-03 to 2018-12-30
+Unique Orders      : 5,009
+Unique Customers   : 793
+Total Sales (Raw)  : $2,296,919.49
+Total Profit (Raw) : $286,409.08
+Avg Shipping Days  : 3.96 days
+Return Rate (Lines): 8.01%
+
+Generated Visualizations:
+  - output\missing_values_comparison.png
+  - output\data_quality_summary.png
+  - output\outlier_handling_comparison.png
+==============================================================================
